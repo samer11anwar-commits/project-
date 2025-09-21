@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fitness Tracker</title>
+  <style>
+    body {
+      background: #f5f5f5;
+      font-family: Arial;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      width: 80%;
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #ccc;
+    }
+    h1 {
+      text-align: center;
+      color: #448aff;
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 18px;
+      color: #333;
+    }
+    input[type="number"] {
+      width: 100px;
+      padding: 6px;
+      font-size: 16px;
+      margin-right: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    button {
+      padding: 8px 16px;
+      background: #448aff;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .stats {
+      margin: 15px 0;
+      font-size: 17px;
+      color: #333;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto 30px auto;
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Fitness Tracker App</h1>
+    <label>Enter steps per day (max 7 days):</label>
+    <div id="inputs"></div>
+    <button onclick="addDay()">+ Add Day</button>
+    <button onclick="drawChart()">Show Progress</button>
+    <div class="stats" id="stats"></div>
+    <canvas id="progressChart" width="480" height="260"></canvas>
+  </div>
+  <script>
+    let data = [];
+    let dayCount = 0;
+    function addDay() {
+      if(dayCount < 7) {
+        let input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.placeholder = "Steps - Day " + (dayCount + 1);
+        input.id = "steps" + dayCount;
+        document.getElementById("inputs").appendChild(input);
+        dayCount++;
+      }
+    }
+
+    function drawChart() {
+      data = [];
+      for(let i = 0; i < dayCount; i++) {
+        let val = parseInt(document.getElementById("steps" + i).value) || 0;
+        data.push(val);
+      }
+      let total = data.reduce(function(a,b){return a+b;}, 0);
+      let avg = data.length ? (total / data.length) : 0;
+      document.getElementById("stats").innerHTML =
+        "Total Steps: " + total + "<br>" +
+        "Daily Average: " + avg.toFixed(1);
+
+      let canvas = document.getElementById("progressChart");
+      let ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      let maxSteps = Math.max(...data, 10000);
+      let barWidth = 50;
+      let gap = 25;
+      ctx.font = "15px Arial";
+      for(let i = 0; i < data.length; i++) {
+        let barHeight = (data[i] / maxSteps) * 180;
+        ctx.fillStyle = "#448aff";
+        ctx.fillRect(40 + (barWidth + gap)*i, 220-barHeight, barWidth, barHeight);
+        ctx.fillStyle = "#222";
+        ctx.fillText("Day " + (i+1), 50 + (barWidth + gap)*i, 240);
+        ctx.fillText(data[i], 50 + (barWidth + gap)*i, 220-barHeight-12);
+      }
+      ctx.fillStyle = "#999";
+      ctx.fillText("Steps Count", 200, 20);
+    }
+  </script>
+</body>
+</html>
